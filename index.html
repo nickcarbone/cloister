@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloister</title>
+<meta name="description" content="Single-focus radio for deep work, reading and the edge of sleep: chant, early music, stillness, world classical traditions and quiet jazz.">
+<meta name="theme-color" content="#0b0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cloister">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0a09; --ink2:#12100e; --ink3:#1a1714;
+  --line:rgba(233,225,211,.10); --line2:rgba(233,225,211,.18);
+  --text:#e9e1d3; --dim:rgba(233,225,211,.62); --faint:rgba(233,225,211,.38);
+  --accent:#d4b06a; --accent-rgb:212,176,106;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Jost","Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(18px,3.4vw,44px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ink);color:var(--text)}
+body{font-family:var(--sans);font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1200px 700px at 78% -10%,rgba(var(--accent-rgb),.11),transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,rgba(var(--accent-rgb),.06),transparent 60%);
+  transition:background 1.2s ease}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,header,footer{position:relative;z-index:1}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+a{color:inherit}
+.eyebrow{font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--faint)}
+
+/* Masthead */
+header.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:calc(22px + env(safe-area-inset-top)) var(--pad) 18px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.mark h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,4.2vw,46px);letter-spacing:.34em;text-transform:uppercase;line-height:1;margin-right:-.34em}
+.mark p{font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.5vw,18px);color:var(--dim)}
+.mast-right{display:flex;align-items:center;gap:22px}
+.clock{font-family:var(--serif);font-size:20px;color:var(--dim);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.04em}
+.iconbtn{width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;color:var(--dim);transition:.3s}
+.iconbtn:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.6)}
+.iconbtn svg{width:16px;height:16px}
+
+/* Stage */
+.stage{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(26px,4.5vw,60px) var(--pad) clamp(22px,3vw,40px)}
+.orb{position:relative;aspect-ratio:1;width:100%;max-width:420px}
+.orb canvas{width:100%;height:100%;display:block}
+.orb .play-big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.55);
+  background:rgba(11,10,9,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;transition:.4s;color:var(--text)}
+.orb .play-big:hover{transform:scale(1.04);border-color:var(--accent)}
+.orb .play-big svg{width:26px;height:26px}
+.np{min-width:0}
+.np .room-line{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.np .room-line .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb),.9)}
+.np .room-line .live{color:var(--accent)}
+.np h2{font-family:var(--serif);font-weight:300;font-size:clamp(38px,5.6vw,76px);line-height:.98;letter-spacing:-.005em;text-wrap:balance}
+.np .sub{font-family:var(--serif);font-style:italic;font-size:clamp(18px,2vw,24px);color:var(--dim);margin-top:12px}
+.np .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.np .meta b{font-weight:400;color:var(--text)}
+.np .note{max-width:60ch;margin-top:20px;font-size:15.5px;line-height:1.65;color:var(--dim)}
+.np .status{margin-top:16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);min-height:1.2em}
+.tags{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tag{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line2);border-radius:999px;color:var(--dim)}
+
+/* Rooms */
+.rooms{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:12px var(--pad);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(11,10,9,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-x:auto;scrollbar-width:none}
+.rooms::-webkit-scrollbar{display:none}
+.room{flex:none;padding:9px 16px;border-radius:999px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);transition:.3s;white-space:nowrap}
+.room:hover{color:var(--text)}
+.room[aria-pressed="true"]{color:var(--ink);background:var(--text)}
+.room .n{opacity:.6;margin-left:6px;font-size:10px}
+.rooms .spacer{flex:1 1 auto;min-width:12px}
+.toggle{flex:none;display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);padding:8px 4px}
+.toggle .sw{width:34px;height:18px;border-radius:999px;border:1px solid var(--line2);position:relative;transition:.3s}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dim);transition:.3s}
+.toggle[aria-pressed="true"] .sw{border-color:rgba(var(--accent-rgb),.7);background:rgba(var(--accent-rgb),.15)}
+.toggle[aria-pressed="true"] .sw::after{left:18px;background:var(--accent)}
+
+/* Room intro + list */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;padding:34px var(--pad) 10px;align-items:end}
+.intro h3{font-family:var(--serif);font-weight:300;font-size:clamp(28px,3.4vw,44px);line-height:1.05}
+.intro p{font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--dim);max-width:62ch}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;padding:16px var(--pad) 40px}
+.st{position:relative;text-align:left;display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:start;padding:20px 18px 20px 0;border-top:1px solid var(--line);transition:background .3s}
+.st:hover{background:linear-gradient(90deg,rgba(var(--accent-rgb),.05),transparent 80%)}
+.st .num{font-family:var(--serif);font-size:15px;color:var(--faint);padding-top:5px;letter-spacing:.05em}
+.st .name{font-family:var(--serif);font-size:24px;line-height:1.12;font-weight:400}
+.st .line{grid-column:2;font-size:13px;color:var(--dim);line-height:1.5;margin-top:2px}
+.st .place{grid-column:2;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+.st .glyph{padding-top:6px;color:var(--faint);display:flex;gap:6px;align-items:center}
+.st .glyph svg{width:14px;height:14px}
+.st.active .name{color:var(--accent)}
+.st.active .num{color:var(--accent)}
+.st.down{opacity:.38}
+.st.down .place::after{content:" · not answering";letter-spacing:.12em}
+.eq{display:none;gap:2px;align-items:flex-end;height:12px}
+.st.active.playing .eq{display:flex}
+.eq i{width:2px;background:var(--accent);animation:eq 1.6s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.5s}.eq i:nth-child(3){animation-delay:-1s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+
+/* Player bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+  padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom));background:rgba(14,12,11,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.bar .who{min-width:0;display:flex;flex-direction:column;gap:3px}
+.bar .who .t{font-family:var(--serif);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .who .s{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.transport{display:flex;align-items:center;gap:14px}
+.transport .pp{width:52px;height:52px;border-radius:50%;background:var(--text);color:var(--ink);display:grid;place-items:center;transition:.3s}
+.transport .pp:hover{transform:scale(1.05)}
+.transport .pp svg{width:20px;height:20px}
+.transport .sk{width:40px;height:40px;display:grid;place-items:center;color:var(--dim)}
+.transport .sk:hover{color:var(--text)}
+.transport .sk svg{width:18px;height:18px}
+.extras{display:flex;justify-content:flex-end;align-items:center;gap:18px}
+.sleep{display:flex;align-items:center;gap:4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.sleep .lbl{margin-right:6px}
+.sleep button{padding:6px 9px;border-radius:999px;color:var(--dim)}
+.sleep button[aria-pressed="true"]{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+.sleep .left{min-width:44px;color:var(--accent);font-variant-numeric:tabular-nums;margin-left:4px}
+.vol{display:flex;align-items:center;gap:10px;color:var(--faint)}
+.vol svg{width:16px;height:16px}
+.vol input{-webkit-appearance:none;appearance:none;width:110px;height:2px;background:var(--line2);border-radius:2px}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--text);cursor:pointer}
+.vol input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--text);cursor:pointer}
+.is-ios .vol{display:none}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:30;
+  padding:12px 20px;border:1px solid var(--line2);border-radius:999px;background:rgba(18,16,14,.95);font-size:13px;color:var(--dim);transition:.5s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Footer */
+footer{padding:20px var(--pad) 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:12px;color:var(--faint);line-height:1.6}
+footer kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--dim)}
+
+/* Ambient mode */
+.ambient{position:fixed;inset:0;z-index:50;background:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;padding:var(--pad);text-align:center;cursor:none}
+.ambient.on{display:flex}
+.ambient canvas{position:absolute;inset:0;margin:auto;width:min(86vmin,760px);height:min(86vmin,760px);opacity:.9}
+.ambient .a-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ambient .a-clock{font-family:var(--serif);font-weight:300;font-size:clamp(64px,13vmin,150px);line-height:1;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em}
+.ambient .a-name{font-family:var(--serif);font-size:clamp(24px,4vmin,40px);font-style:italic;color:var(--dim)}
+.ambient .a-place{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--faint)}
+.ambient .a-sleep{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);min-height:1em}
+.ambient .a-hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);opacity:0;transition:opacity .6s}
+.ambient:hover .a-hint{opacity:1}
+.ambient.awake{cursor:default}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr;justify-items:start;gap:26px;padding-top:24px}
+  .orb{max-width:300px;justify-self:center}
+  .intro{grid-template-columns:1fr;gap:10px}
+  .bar{grid-template-columns:1fr auto}
+  .extras{grid-column:1 / -1;justify-content:space-between;order:3}
+  .clock{display:none}
+}
+@media (max-width:560px){
+  .mark p{display:none}
+  .list{grid-template-columns:1fr}
+  .np h2{font-size:42px}
+  .orb{max-width:240px}
+  .bar{gap:10px}
+  .bar .who .t{font-size:17px}
+  .transport{gap:4px}
+  .transport .pp{width:48px;height:48px}
+  .vol{display:none}
+  body{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;height:8px}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mark">
+    <h1>Cloister</h1>
+    <p>Single-voice radio for deep work, reading and the edge of sleep</p>
+  </div>
+  <div class="mast-right">
+    <div class="clock" id="clock">--:--</div>
+    <button class="iconbtn" id="ambBtn" title="Ambient view (A)" aria-label="Ambient view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-live="polite">
+    <div class="orb">
+      <canvas id="orb" aria-hidden="true"></canvas>
+      <button class="play-big" id="bigPlay" aria-label="Play">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+    </div>
+    <div class="np">
+      <div class="room-line"><span class="dot"></span><span class="eyebrow" id="npRoom">Chant</span><span class="eyebrow live" id="npLive"></span></div>
+      <h2 id="npName">Choose a station</h2>
+      <div class="sub" id="npSub"></div>
+      <div class="meta" id="npMeta"></div>
+      <p class="note" id="npNote"></p>
+      <div class="tags" id="npTags"></div>
+      <div class="status" id="npStatus"></div>
+    </div>
+  </section>
+
+  <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+
+  <section class="intro">
+    <h3 id="roomTitle"></h3>
+    <p id="roomText"></p>
+  </section>
+  <section class="list" id="list"></section>
+</main>
+
+<footer>
+  <div>Every station here is a live stream that sticks to one thing. If one stops answering, Cloister moves to the next in the room.</div>
+  <div><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> station · <kbd>1</kbd>–<kbd>6</kbd> rooms · <kbd>W</kbd> wordless · <kbd>S</kbd> sleep · <kbd>A</kbd> ambient</div>
+</footer>
+
+<div class="bar">
+  <div class="who"><span class="t" id="barName">Cloister</span><span class="s" id="barSub">Press play</span></div>
+  <div class="transport">
+    <button class="sk" id="prevBtn" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="pp" id="ppBtn" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="ppIcon"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+    <button class="sk" id="nextBtn" aria-label="Next station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="extras">
+    <div class="sleep" id="sleep"><span class="lbl">Sleep</span></div>
+    <div class="vol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 010 5M18 7a7 7 0 010 10"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="ambient" id="ambient">
+  <canvas id="ambOrb" aria-hidden="true"></canvas>
+  <div class="a-inner">
+    <div class="a-place" id="aRoom"></div>
+    <div class="a-clock" id="aClock">--:--</div>
+    <div class="a-name" id="aName"></div>
+    <div class="a-place" id="aPlace"></div>
+    <div class="a-sleep" id="aSleep"></div>
+  </div>
+  <div class="a-hint">Tap to return · Space to pause</div>
+</div>
+
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+/* ---------------------------------------------------------------
+   Cloister · station catalogue
+   room: chant | early | still | trad | jazz
+   voice: true when singing or recitation is central (hidden by Wordless)
+   speech: "some" when announcements or talk can interrupt
+   alt: fallback URLs tried in order before moving on
+---------------------------------------------------------------- */
+const ROOMS = [
+  {id:"all",   name:"All",              accent:"212,176,106"},
+  {id:"chant", name:"Chant",            accent:"214,178,104",
+   title:"Chant", text:"Sacred voice from six traditions: plainsong, Orthodox choirs, Sikh kirtan, Quranic recitation and Hindu mantra. Mostly unaccompanied, mostly slow, built on repetition."},
+  {id:"early", name:"Early & Baroque",  accent:"190,128,108",
+   title:"Early & Baroque", text:"From reconstructions of ancient Greek music through medieval song, Renaissance polyphony and the Baroque. Period instruments, small forces, no Romantic swell."},
+  {id:"still", name:"Stillness",        accent:"170,184,190",
+   title:"Stillness", text:"Repetition and single instruments: Glass, Satie, quiet solo piano and the cello. Built for long stretches of concentration."},
+  {id:"trad",  name:"Traditions",       accent:"201,141,75",
+   title:"Traditions", text:"Classical music from beyond Europe: ragas, the Persian radif, Ottoman makam, Korean court music, the shakuhachi and the guzheng, plus Radio France's Ocora field-recording archive."},
+  {id:"jazz",  name:"Quiet Jazz",       accent:"132,152,184",
+   title:"Quiet Jazz", text:"Jazz streams that each keep to one artist or one mood: Bill Evans, Chet Baker, piano ballads. No big band, no bebop, nothing that asks for your attention."}
+];
+
+const S = [
+ /* ---------- CHANT ---------- */
+ {id:"esp-greg", room:"chant", name:"Grégorien", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
+  sub:"Gregorian chant, all day and night", voice:true,
+  url:"https://esperance.streamakaci.com/gregorien.mp3", alt:["https://live.radioart.com/fGregorian_chants.mp3"],
+  note:"A French Catholic broadcaster's channel given over entirely to Gregorian chant. One melodic line, Latin texts, and no hurry."},
+ {id:"cz-greg", room:"chant", name:"Gregorian Chant", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+  sub:"The Dutch cultural broadcaster's plainsong channel", voice:true,
+  url:"https://streams.greenhost.nl:8006/gregoriaans", alt:["https://streams.concertzender.nl:8006/gregoriaans","https://live.radioart.com/fGregorian_chants.mp3"],
+  note:"Concertzender runs a set of non-stop theme channels alongside its main service. This one plays Gregorian chant drawn from its archive and concert recordings."},
+ {id:"af-music", room:"chant", name:"Ancient Faith Music", by:"Ancient Faith Ministries", place:"Indiana", tz:"America/Chicago",
+  sub:"Orthodox liturgical choirs: Byzantine, Russian, Georgian", voice:true, speech:"some",
+  url:"https://ancientfaith.streamguys1.com/music",
+  note:"Round-the-clock Orthodox Christian liturgical music: monastery choirs from Valaam to Athos, Znamenny and Byzantine chant. An occasional station message breaks in."},
+ {id:"peiraiki", room:"chant", name:"Peiraiki Ekklisia", by:"Church of Piraeus · 91.2 FM", place:"Piraeus", tz:"Europe/Athens",
+  sub:"Byzantine chant from a Greek church station", voice:true, speech:"some",
+  url:"https://impradio2.bytemasters.gr/8002/stream",
+  note:"The radio station of the Metropolis of Piraeus. Byzantine psalmody for much of the day, with some services and spoken programmes."},
+ {id:"golden", room:"chant", name:"Harmandir Sahib", by:"Live kirtan · Golden Temple", place:"Amritsar", tz:"Asia/Kolkata",
+  sub:"Sikh hymns sung to classical ragas, live", voice:true,
+  url:"https://radio.sikhnet.com/proxy/channel9/live",
+  note:"Live from the Golden Temple: hymns from the Guru Granth Sahib sung to harmonium and tabla, from before dawn until late at night, Amritsar time."},
+ {id:"quran", room:"chant", name:"Holy Quran Radio", by:"Egyptian national radio", place:"Cairo", tz:"Africa/Cairo",
+  sub:"Unhurried recitation, around the clock", voice:true,
+  url:"https://stream.radiojar.com/8s5u5tpdtwzuv", alt:["https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio"],
+  note:"Tajweed recitation of the Quran by Egypt's great reciters. If Cairo is quiet, Cloister falls back to Sharjah's Quran station."},
+ {id:"mahakatha", room:"chant", name:"Mahakatha", by:"Mahakatha Radio", place:"India", tz:"Asia/Kolkata",
+  sub:"Sanskrit mantras, sung on a loop", voice:true,
+  url:"https://mahakatharadio.com/api/station/live.mp3",
+  note:"A non-stop, ad-free stream of devotional mantra recordings. Each piece repeats a single mantra for many minutes, which makes this the most hypnotic station in the room."},
+ {id:"esp-sacree", room:"chant", name:"Musique sacrée", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
+  sub:"Sacred choral and organ music", voice:true,
+  url:"https://esperance.streamakaci.com/musique.mp3",
+  note:"The companion to the Gregorian channel: motets, Masses and organ works chosen by the same French station."},
+
+ /* ---------- EARLY & BAROQUE ---------- */
+ {id:"ra-ancient", room:"early", name:"Ancient", by:"Radio Art", place:"Ancient Greece", tz:"Europe/Athens",
+  sub:"Reconstructions of ancient Greek music", voice:false, speech:"some",
+  url:"https://live.radioart.com/fAncient.mp3",
+  note:"Ensembles such as Synavlia playing reconstructed lyres, auloi and hymns from the surviving fragments. The oldest music on the dial. Free Radio Art channels carry an occasional spoken promotion."},
+ {id:"ancientfm", room:"early", name:"Ancient FM", by:"Volunteer-run, commercial-free", place:"Kingston, Ontario", tz:"America/Toronto",
+  sub:"Medieval and Renaissance music, nothing later", voice:false,
+  url:"https://mediaserv73.live-streams.nl:18058/stream",
+  note:"A listener-funded station that has played only medieval and Renaissance repertoire for years: estampies, motets, troubadour song, Josquin, Dowland."},
+ {id:"gbh-early", room:"early", name:"Boston Early Music", by:"GBH", place:"Boston", tz:"America/New_York",
+  sub:"Period-instrument music from a public broadcaster", voice:false,
+  url:"https://wgbh-live.streamguys1.com/BostonEarlyMusic-8112-aac",
+  note:"A 24-hour stream from Boston's public broadcaster, programmed around the city's strong early-music scene: medieval to late Baroque on period instruments."},
+ {id:"cz-oude", room:"early", name:"Early Music", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+  sub:"From the home of the Utrecht Early Music Festival", voice:false,
+  url:"https://streams.greenhost.nl:8006/oudemuziek", alt:["https://streams.concertzender.nl:8006/oudemuziek"],
+  note:"Concertzender's non-stop early-music channel, drawn from its own festival and concert recordings and its record library."},
+ {id:"ra-lute", room:"early", name:"Lute", by:"Radio Art", place:"Renaissance Europe", tz:"Europe/London",
+  sub:"The lute, and nothing but", voice:false, speech:"some",
+  url:"https://live.radioart.com/fLute.mp3",
+  note:"Solo lute and theorbo: Dowland, Weiss, Bach transcriptions. Quiet enough to read through, intricate enough to reward listening."},
+ {id:"ra-harpsi", room:"early", name:"Harpsichord", by:"Radio Art", place:"Baroque Europe", tz:"Europe/Paris",
+  sub:"Solo harpsichord: Scarlatti, Soler, Couperin, Bach", voice:false, speech:"some",
+  url:"https://live.radioart.com/fHarpsichord.mp3",
+  note:"Keyboard sonatas and suites on the harpsichord alone. Bright and even, it sits well under work."},
+ {id:"fm-baroque", room:"early", name:"La Baroque", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+  sub:"Radio France's Baroque webradio", voice:false,
+  url:"https://icecast.radiofrance.fr/francemusiquebaroque-hifi.aac",
+  note:"Programmed by France Musique's webradio team: Monteverdi to Rameau, French Baroque well represented, no presenters."},
+ {id:"cz-barok", room:"early", name:"Baroque", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+  sub:"The Dutch broadcaster's Baroque channel", voice:false,
+  url:"https://streams.greenhost.nl:8006/barok", alt:["https://streams.concertzender.nl:8006/barok"],
+  note:"Concertzender's non-stop Baroque channel: chamber music, cantatas and concertos, much of it from Dutch period ensembles."},
+ {id:"cz-bach", room:"early", name:"Bach ad Infinitum", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+  sub:"Johann Sebastian Bach, without end", voice:false,
+  url:"https://streams.greenhost.nl:8006/bach", alt:["https://streams.concertzender.nl:8006/bach","https://stream.klassikradio.de/purebach/mp3-192/radiode/"],
+  note:"Only Bach, around the clock. If Utrecht doesn't answer, Cloister switches to Klassik Radio's Bach channel from Hamburg."},
+
+ /* ---------- STILLNESS ---------- */
+ {id:"ra-glass", room:"still", name:"Philip Glass", by:"Radio Art", place:"New York", tz:"America/New_York",
+  sub:"The composer of repetition, alone on a channel", voice:false, speech:"some",
+  url:"https://live.radioart.com/fPhilip_glass.mp3",
+  note:"Etudes, Glassworks, the symphonies and film scores. Arpeggios that turn over and over. The best focus station here."},
+ {id:"ra-satie", room:"still", name:"Erik Satie", by:"Radio Art", place:"Paris", tz:"Europe/Paris",
+  sub:"Gymnopédies, Gnossiennes, furniture music", voice:false, speech:"some",
+  url:"https://live.radioart.com/fEric_satie.mp3",
+  note:"Satie proposed 'furniture music', meant to sit in the room rather than demand attention, a century before anyone made playlists for focus."},
+ {id:"fm-pianozen", room:"still", name:"Piano Zen", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+  sub:"Quiet piano, from classical to jazz", voice:false,
+  url:"https://icecast.radiofrance.fr/francemusiquepianozen-hifi.aac",
+  note:"France Musique's tenth webradio: slow piano across classical, jazz, film music and transcriptions, mostly solo. Curated by people, without presenters."},
+ {id:"whisper", room:"still", name:"Whisperings", by:"Solo Piano Radio", place:"Oregon", tz:"America/Los_Angeles",
+  sub:"Contemporary solo piano, nothing else", voice:false,
+  url:"https://pianosolo.streamguys1.com/live",
+  note:"An independent station of solo piano by contemporary composer-pianists, run by a pianist. Gentle, melodic and consistent from track to track."},
+ {id:"ra-cello", room:"still", name:"Cello Works", by:"Radio Art", place:"Europe", tz:"Europe/Berlin",
+  sub:"The cello, mostly unaccompanied", voice:false, speech:"some",
+  url:"https://live.radioart.com/fCello_works.mp3",
+  note:"Bach's suites, sonatas and slow movements for cello. The instrument closest to the human voice, without words."},
+
+ /* ---------- TRADITIONS ---------- */
+ {id:"raagam", room:"trad", name:"Raagam", by:"All India Radio", place:"Bengaluru", tz:"Asia/Kolkata",
+  sub:"Hindustani and Carnatic, 24 hours", voice:true, speech:"some", hls:true,
+  url:"https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudioragam/hlspbaudioragam64kbps.m3u8",
+  note:"All India Radio's classical channel, drawn from its archive of masters. Long alaps over a tanpura drone. Ragas follow Indian time, so your evening brings morning ragas."},
+ {id:"ra-setar", room:"trad", name:"Setar", by:"Radio Art", place:"Persia", tz:"Asia/Tehran",
+  sub:"Solo setar, the small Persian lute", voice:false, speech:"some",
+  url:"https://live.radioart.com/fSetar.mp3",
+  note:"Nothing but the setar, played solo by its masters through the modes of the radif. Intimate, unhurried, almost whispered."},
+ {id:"simorgh", room:"trad", name:"Radio Simorgh", by:"Persian music", place:"Iran", tz:"Asia/Tehran",
+  sub:"Santur, tar, kamancheh and the classical voice", voice:true,
+  url:"https://stream.zeno.fm/9svfnobkrxrvv", alt:["https://stream.zeno.fm/jl8n7thgcdftv"],
+  note:"A listener-run station of Iranian music built on the radif. Mostly classical, with some older art song from the same tradition."},
+ {id:"nagme", room:"trad", name:"TRT Nağme", by:"Turkish state radio", place:"Istanbul", tz:"Europe/Istanbul",
+  sub:"Ottoman classical music in the old makams", voice:true, hls:true,
+  url:"https://rd-trtnagme.medya.trt.com.tr/master.m3u8",
+  note:"Turkish art music from TRT: the ney flute, tanbur and kanun, sung and played in the modal system of the Ottoman court."},
+ {id:"gugak", room:"trad", name:"Gugak FM", by:"Korean traditional music radio", place:"Seoul", tz:"Asia/Seoul",
+  sub:"Gayageum, daegeum and court music", voice:false, speech:"some", hls:true,
+  url:"https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8",
+  note:"Korea's broadcaster for traditional music: the gayageum zither, the daegeum flute, and the slow court music of the Joseon dynasty. Korean presenters between pieces."},
+ {id:"ra-shaku", room:"trad", name:"Shakuhachi", by:"Radio Art", place:"Japan", tz:"Asia/Tokyo",
+  sub:"The Zen bamboo flute, solo", voice:false, speech:"some",
+  url:"https://live.radioart.com/fShakuhachi.mp3",
+  note:"Honkyoku, the solo repertoire once played by mendicant Zen monks as a breathing meditation. Long tones, long silences."},
+ {id:"ra-wisdom", room:"trad", name:"Wisdom", by:"Radio Art", place:"China", tz:"Asia/Shanghai",
+  sub:"Guzheng, bamboo flute and Chinese strings", voice:false, speech:"some",
+  url:"https://live.radioart.com/fWisdom.mp3",
+  note:"Chinese instrumental music: the guzheng zither, dizi and xiao flutes, the guqin and erhu. Slow, spacious and pentatonic."},
+ {id:"cmw", room:"trad", name:"Chinese Music World", by:"chinesemusicworld.com", place:"China", tz:"Asia/Shanghai",
+  sub:"Traditional Chinese instruments", voice:false,
+  url:"https://radio.chinesemusicworld.com/chinesemusic.mp3",
+  note:"A stream of recordings on traditional Chinese instruments from a specialist label and shop. Plainer than Wisdom, and more traditional."},
+ {id:"fm-ocora", room:"trad", name:"Ocora · Musiques du monde", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+  sub:"Radio France's world-traditional archive", voice:true,
+  url:"https://icecast.radiofrance.fr/francemusiqueocoramonde-hifi.aac",
+  note:"Ocora is Radio France's record label for traditional music, collecting since the 1950s. Court music, sacred music and field recordings from every continent. The most varied station here, but every piece is a tradition played straight."},
+
+ /* ---------- QUIET JAZZ ---------- */
+ {id:"jj-evans", room:"jazz", name:"Bill Evans", by:"Just Jazz", place:"New York", tz:"America/New_York",
+  sub:"One pianist, all day", voice:false,
+  url:"https://drive.uber.radio/uber/jjrbillevans/icecast.audio",
+  note:"A single-artist stream: Evans's trios, solo records and the Village Vanguard sessions. The most reading-friendly jazz ever made."},
+ {id:"jj-chet", room:"jazz", name:"Chet Baker", by:"Just Jazz", place:"Los Angeles", tz:"America/Los_Angeles",
+  sub:"The trumpet and the half-whispered voice", voice:true,
+  url:"https://drive.uber.radio/uber/jjrchetbaker/icecast.audio",
+  note:"A single-artist stream of Chet Baker: ballads, the vocal records, the late European sessions. Turn on Wordless if you'd rather skip the singing."},
+ {id:"ra-mellowpj", room:"jazz", name:"Mellow Piano Jazz", by:"Radio Art", place:"Late night", tz:"America/New_York",
+  sub:"Slow piano trios and solo jazz piano", voice:false, speech:"some",
+  url:"https://live.radioart.com/fMellow_piano_jazz.mp3",
+  note:"Kenny Barron, Tommy Flanagan, Fred Hersch and their kin at ballad tempo. Brushes, upright bass, nothing above a murmur."},
+ {id:"ra-ballads", room:"jazz", name:"Jazz Ballads", by:"Radio Art", place:"Late night", tz:"America/New_York",
+  sub:"Instrumental ballads from the jazz canon", voice:false, speech:"some",
+  url:"https://live.radioart.com/fJazz_ballads.mp3",
+  note:"Slow standards played by small groups: saxophone, trumpet or piano out front, rhythm section barely there."}
+];
+
+/* ---------------------------------------------------------------
+   State
+---------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+if(isIOS) document.documentElement.classList.add("is-ios");
+const store = {
+  get(k,d){try{const v=localStorage.getItem("cloister:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("cloister:"+k,JSON.stringify(v))}catch(e){}}
+};
+let room = store.get("room","all");
+let wordless = store.get("wordless",false);
+let current = S.find(s=>s.id===store.get("station","")) || S[0];
+let playing=false, wantPlay=false, srcIdx=0, gen=0, hls=null, stallTimer=null, startTimer=null, hops=0;
+const down = new Set();
+let sleepEnd=0, sleepMins=0, fadeBase=null;
+
+/* ---------------------------------------------------------------
+   Rendering
+---------------------------------------------------------------- */
+const roman = n => ["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][n] || String(n);
+const roomOf = id => ROOMS.find(r=>r.id===id);
+function visible(){ return S.filter(s=>(room==="all"||s.room===room) && !(wordless && s.voice)); }
+
+function renderRooms(){
+  const nav=$("rooms"); nav.innerHTML="";
+  ROOMS.forEach((r,i)=>{
+    const n=S.filter(s=>(r.id==="all"||s.room===r.id)&&!(wordless&&s.voice)).length;
+    const b=document.createElement("button");
+    b.className="room"; b.setAttribute("aria-pressed",String(room===r.id));
+    b.innerHTML=`${r.name}<span class="n">${n}</span>`;
+    b.title=`${r.name} (${i+1})`;
+    b.onclick=()=>setRoom(r.id);
+    nav.appendChild(b);
+  });
+  const sp=document.createElement("span"); sp.className="spacer"; nav.appendChild(sp);
+  const t=document.createElement("button");
+  t.className="toggle"; t.setAttribute("aria-pressed",String(wordless)); t.title="Hide stations with singing or recitation (W)";
+  t.innerHTML=`<span class="sw"></span>Wordless`;
+  t.onclick=()=>setWordless(!wordless);
+  nav.appendChild(t);
+}
+function renderIntro(){
+  const r=roomOf(room);
+  if(room==="all"){ $("roomTitle").textContent="All rooms"; $("roomText").textContent="Five rooms, each a single kind of quiet. Wordless hides anything sung or recited, for when words would pull you out of your own."; }
+  else { $("roomTitle").textContent=r.title; $("roomText").textContent=r.text; }
+}
+const icoVoice=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3z"/><path d="M6 11a6 6 0 0012 0M12 17v4"/></svg>`;
+function renderList(){
+  const list=$("list"); list.innerHTML="";
+  const v=visible();
+  const counters={};
+  v.forEach(s=>{
+    counters[s.room]=(counters[s.room]||0)+1;
+    const b=document.createElement("button");
+    b.className="st"+(s.id===current.id?" active":"")+(s.id===current.id&&playing?" playing":"")+(down.has(s.id)?" down":"");
+    b.dataset.id=s.id;
+    b.innerHTML=`<span class="num">${roman(counters[s.room])}</span>
+      <span><span class="name">${s.name}</span></span>
+      <span class="glyph"><span class="eq"><i></i><i></i><i></i></span>${s.voice?icoVoice:""}</span>
+      <span class="line">${s.sub}</span>
+      <span class="place">${s.place}${room==="all"?" · "+roomOf(s.room).name:""}</span>`;
+    b.onclick=()=>{ hops=0; select(s,true); };
+    list.appendChild(b);
+  });
+  if(!v.length){ list.innerHTML=`<p class="note" style="padding:20px 0;color:var(--faint)">Nothing in this room is wordless. Turn Wordless off to hear it.</p>`; }
+}
+function localTime(tz){
+  try{return new Intl.DateTimeFormat([], {hour:"2-digit",minute:"2-digit",timeZone:tz}).format(new Date())}catch(e){return ""}
+}
+function renderNow(){
+  const s=current, r=roomOf(s.room);
+  document.documentElement.style.setProperty("--accent-rgb", r.accent);
+  document.documentElement.style.setProperty("--accent", `rgb(${r.accent})`);
+  $("npRoom").textContent=r.name;
+  $("npName").textContent=s.name;
+  $("npSub").textContent=s.sub;
+  $("npMeta").innerHTML=`<span><b>${s.by}</b></span><span>${s.place}</span><span id="npLocal">${localTime(s.tz)} local</span>`;
+  $("npNote").textContent=s.note;
+  const tags=[]; tags.push(s.voice?"Voice":"Instrumental"); if(s.speech==="some") tags.push("Occasional speech"); tags.push("Live stream");
+  $("npTags").innerHTML=tags.map(t=>`<span class="tag">${t}</span>`).join("");
+  $("barName").textContent=s.name;
+  $("barSub").textContent=`${s.by} · ${s.place}`;
+  $("aRoom").textContent=r.name; $("aName").textContent=s.name; $("aPlace").textContent=`${s.by} · ${s.place}`;
+  document.title = playing ? `${s.name} · Cloister` : "Cloister";
+  renderList();
+}
+function setStatus(t){ $("npStatus").textContent=t||""; }
+function renderPlayState(){
+  const path = playing||wantPlay ? `<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>` : `<path d="M8 5.5v13l11-6.5z"/>`;
+  $("ppIcon").innerHTML=path;
+  $("bigPlay").querySelector("svg").innerHTML=path;
+  $("ppBtn").setAttribute("aria-label", playing||wantPlay?"Pause":"Play");
+  $("bigPlay").setAttribute("aria-label", playing||wantPlay?"Pause":"Play");
+  $("bigPlay").style.opacity = playing ? "0" : "1";
+  $("npLive").textContent = playing ? "· On air" : "";
+  document.title = playing ? `${current.name} · Cloister` : "Cloister";
+  if("mediaSession" in navigator) navigator.mediaSession.playbackState = playing?"playing":"paused";
+  document.querySelectorAll(".st").forEach(el=>el.classList.toggle("playing", playing && el.dataset.id===current.id));
+}
+
+/* ---------------------------------------------------------------
+   Playback
+---------------------------------------------------------------- */
+function sources(s){ return [s.url, ...(s.alt||[])]; }
+const isHlsUrl = u => /\.m3u8(\?|$)/.test(u);
+function loadHlsJs(){return new Promise((res,rej)=>{ if(window.Hls) return res(); const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });}
+function clearTimers(){ clearTimeout(stallTimer); clearTimeout(startTimer); }
+function hardStop(){
+  clearTimers();
+  if(hls){ try{hls.destroy()}catch(e){} hls=null; }
+  audio.pause(); audio.removeAttribute("src"); try{audio.load()}catch(e){}
+}
+async function attach(u, g){
+  const native = audio.canPlayType("application/vnd.apple.mpegurl");
+  if(isHlsUrl(u) && !native){
+    try{ await loadHlsJs(); }catch(e){ return fail("hls.js unavailable", g); }
+    if(g!==gen) return;
+    if(!window.Hls.isSupported()){ audio.src=u; }
+    else{
+      hls=new Hls({lowLatencyMode:false, maxBufferLength:30});
+      hls.on(Hls.Events.ERROR,(e,d)=>{ if(d.fatal && g===gen) fail("hls "+d.details, g); });
+      hls.loadSource(u); hls.attachMedia(audio);
+    }
+  } else {
+    audio.src=u;
+  }
+  if(g!==gen) return;
+  try{ await audio.play(); }
+  catch(err){
+    if(g!==gen) return;
+    if(err && err.name==="NotAllowedError"){ wantPlay=false; playing=false; renderPlayState(); setStatus("Tap play to start"); return; }
+    fail(err && err.name || "play()", g);
+  }
+}
+function tune(){
+  const g=++gen;
+  playing=false;
+  hardStop();
+  const list=sources(current);
+  if(srcIdx>=list.length){ return giveUp(g); }
+  const u=list[srcIdx];
+  setStatus(srcIdx ? "Trying another route…" : "Tuning…");
+  startTimer=setTimeout(()=>{ if(g===gen && !playing) fail("timeout", g); }, 14000);
+  attach(u, g);
+}
+function fail(why, g){
+  if(g!==gen || !wantPlay) return;
+  console.log("[cloister]", current.id, "source", srcIdx, "failed:", why);
+  clearTimers();
+  srcIdx++;
+  tune();
+}
+function giveUp(g){
+  if(g!==gen) return;
+  down.add(current.id);
+  const failed=current;
+  const pool=visible().filter(s=>!down.has(s.id));
+  hops++;
+  if(!pool.length || hops>S.length){ wantPlay=false; playing=false; renderPlayState(); setStatus("Nothing is answering right now"); renderList(); return; }
+  const v=visible(); const i=v.findIndex(s=>s.id===failed.id);
+  let next=null;
+  for(let k=1;k<=v.length;k++){ const c=v[(Math.max(i,0)+k)%v.length]; if(!down.has(c.id)){ next=c; break; } }
+  toast(`${failed.name} isn't answering · moved to ${next.name}`);
+  select(next,true,true);
+}
+function select(s, play, auto){
+  current=s; srcIdx=0; store.set("station", s.id);
+  renderNow(); mediaSession();
+  if(play){ wantPlay=true; renderPlayState(); tune(); }
+}
+function start(){ if(!current) return; hops=0; wantPlay=true; srcIdx=0; renderPlayState(); tune(); }
+function stop(){ wantPlay=false; playing=false; gen++; hardStop(); setStatus("Paused"); renderPlayState(); }
+function toggle(){ (wantPlay||playing) ? stop() : start(); }
+function step(d){
+  const v=visible(); if(!v.length) return;
+  let i=v.findIndex(s=>s.id===current.id);
+  if(i<0) i = d>0 ? -1 : 0;
+  hops=0;
+  select(v[(i+d+v.length)%v.length], wantPlay||playing);
+}
+
+audio.addEventListener("playing",()=>{
+  clearTimers(); playing=true; hops=0; down.delete(current.id);
+  setStatus(""); renderPlayState();
+});
+audio.addEventListener("waiting",()=>{
+  if(!wantPlay) return; const g=gen;
+  setStatus("Buffering…");
+  clearTimeout(stallTimer);
+  stallTimer=setTimeout(()=>{ if(g===gen && wantPlay){ playing=false; fail("stalled", g); } }, 20000);
+});
+audio.addEventListener("stalled",()=>{ if(wantPlay && !playing) setStatus("Waiting for the stream…"); });
+audio.addEventListener("error",()=>{ if(!wantPlay || hls || !audio.getAttribute("src")) return; fail("media error", gen); });
+audio.addEventListener("pause",()=>{ if(wantPlay && playing && !audio.ended){ /* external pause, e.g. headphones removed */ wantPlay=false; playing=false; setStatus("Paused"); renderPlayState(); } });
+audio.addEventListener("ended",()=>{ if(wantPlay){ playing=false; fail("ended", gen); } });
+
+function mediaSession(){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:current.name, artist:`${current.by} · ${current.place}`, album:"Cloister · "+roomOf(current.room).name,
+      artwork:[{src:new URL("icon.png",location.href).href, sizes:"512x512", type:"image/png"}]});
+    navigator.mediaSession.setActionHandler("play",()=>start());
+    navigator.mediaSession.setActionHandler("pause",()=>stop());
+    navigator.mediaSession.setActionHandler("stop",()=>stop());
+    navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+    navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+  }catch(e){}
+}
+
+/* ---------------------------------------------------------------
+   Rooms, wordless, volume
+---------------------------------------------------------------- */
+function setRoom(id){ room=id; store.set("room",id); renderRooms(); renderIntro(); renderList(); }
+function setWordless(on){
+  wordless=on; store.set("wordless",on); renderRooms(); renderList();
+  if(on && current.voice){
+    const v=visible();
+    if(v.length){ toast(`Wordless on · moved to ${v[0].name}`); select(v[0], wantPlay||playing); }
+  }
+}
+const vol=$("vol");
+vol.value=store.get("vol",0.8); audio.volume=+vol.value;
+vol.addEventListener("input",()=>{ audio.volume=+vol.value; store.set("vol",+vol.value); fadeBase=null; });
+
+/* ---------------------------------------------------------------
+   Sleep timer (fades over the last minute where the browser allows)
+---------------------------------------------------------------- */
+const SLEEP_OPTS=[0,15,30,60,90];
+function renderSleep(){
+  const el=$("sleep"); el.innerHTML=`<span class="lbl">Sleep</span>`;
+  SLEEP_OPTS.forEach(m=>{
+    const b=document.createElement("button");
+    b.textContent = m ? m : "Off";
+    b.setAttribute("aria-pressed", String(m===sleepMins));
+    b.setAttribute("aria-label", m?`Sleep in ${m} minutes`:"Sleep timer off");
+    b.onclick=()=>setSleep(m);
+    el.appendChild(b);
+  });
+  const left=document.createElement("span"); left.className="left"; left.id="sleepLeft"; el.appendChild(left);
+}
+function setSleep(m){
+  sleepMins=m; sleepEnd = m ? Date.now()+m*60000 : 0;
+  if(fadeBase!==null){ audio.volume=fadeBase; fadeBase=null; }
+  renderSleep(); tickSleep();
+  if(m) toast(`Cloister will fade out in ${m} minutes`);
+}
+function cycleSleep(){ const i=SLEEP_OPTS.indexOf(sleepMins); setSleep(SLEEP_OPTS[(i+1)%SLEEP_OPTS.length]); }
+function tickSleep(){
+  const left=$("sleepLeft");
+  if(!sleepEnd){ if(left) left.textContent=""; $("aSleep").textContent=""; return; }
+  const ms=sleepEnd-Date.now();
+  if(ms<=0){
+    stop(); if(fadeBase!==null){ audio.volume=fadeBase; fadeBase=null; }
+    sleepEnd=0; sleepMins=0; renderSleep(); setStatus("Goodnight"); $("aSleep").textContent=""; return;
+  }
+  const mm=Math.floor(ms/60000), ss=Math.floor(ms%60000/1000);
+  const txt=`${mm}:${String(ss).padStart(2,"0")}`;
+  if(left) left.textContent=txt;
+  $("aSleep").textContent=`Sleep in ${txt}`;
+  if(ms<60000 && !isIOS && playing){
+    if(fadeBase===null) fadeBase=audio.volume;
+    audio.volume=Math.max(0, fadeBase*(ms/60000));
+  }
+}
+
+/* ---------------------------------------------------------------
+   Clock, toast, ambient mode, keyboard
+---------------------------------------------------------------- */
+function tickClock(){
+  const t=new Intl.DateTimeFormat([], {hour:"2-digit",minute:"2-digit"}).format(new Date());
+  $("clock").textContent=t; $("aClock").textContent=t;
+  const nl=$("npLocal"); if(nl) nl.textContent=`${localTime(current.tz)} local`;
+}
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),4200); }
+
+let wakeLock=null, ambientOn=false, awakeT;
+async function setAmbient(on){
+  ambientOn=on; $("ambient").classList.toggle("on",on);
+  if(on){
+    try{ if(document.documentElement.requestFullscreen && !isIOS) await document.documentElement.requestFullscreen(); }catch(e){}
+    try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
+    sizeCanvas(ambCv);
+  } else {
+    try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){}
+    try{ if(wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){}
+  }
+}
+$("ambBtn").onclick=()=>setAmbient(true);
+$("ambient").addEventListener("click",()=>setAmbient(false));
+$("ambient").addEventListener("mousemove",()=>{ $("ambient").classList.add("awake"); clearTimeout(awakeT); awakeT=setTimeout(()=>$("ambient").classList.remove("awake"),2000); });
+document.addEventListener("visibilitychange",async()=>{ if(ambientOn && document.visibilityState==="visible"){ try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){} } });
+document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement && ambientOn && !isIOS) setAmbient(false); });
+
+$("ppBtn").onclick=toggle; $("bigPlay").onclick=toggle;
+$("nextBtn").onclick=()=>step(1); $("prevBtn").onclick=()=>step(-1);
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT" && e.target.type!=="range") return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key;
+  if(k===" "){ e.preventDefault(); toggle(); }
+  else if(k==="ArrowRight"){ e.preventDefault(); step(1); }
+  else if(k==="ArrowLeft"){ e.preventDefault(); step(-1); }
+  else if(k==="ArrowUp"){ e.preventDefault(); vol.value=Math.min(1,+vol.value+.05); vol.dispatchEvent(new Event("input")); }
+  else if(k==="ArrowDown"){ e.preventDefault(); vol.value=Math.max(0,+vol.value-.05); vol.dispatchEvent(new Event("input")); }
+  else if(/^[1-6]$/.test(k)){ setRoom(ROOMS[+k-1].id); }
+  else if(k==="w"||k==="W"){ setWordless(!wordless); }
+  else if(k==="s"||k==="S"){ cycleSleep(); }
+  else if(k==="a"||k==="A"){ setAmbient(!ambientOn); }
+  else if(k==="Escape" && ambientOn){ setAmbient(false); }
+});
+
+/* ---------------------------------------------------------------
+   The orb: concentric rings that turn very slowly, and a glow that
+   breathes at six breaths a minute while something is playing.
+---------------------------------------------------------------- */
+const orbCv=$("orb"), ambCv=$("ambOrb");
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sizeCanvas(cv){
+  const r=cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d));
+}
+function drawOrb(cv, t, energy){
+  const ctx=cv.getContext("2d"), w=cv.width, h=cv.height; if(!w||!h) return;
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2*0.96;
+  const [ar,ag,ab]=getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").split(",").map(Number);
+  const a=(o)=>`rgba(${ar},${ag},${ab},${o})`;
+  ctx.clearRect(0,0,w,h);
+  const breath = 0.5+0.5*Math.sin(t/10000*Math.PI*2);       // 10 s cycle
+  const e = energy;
+  // glow
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  g.addColorStop(0, a(0.10+0.16*breath*e));
+  g.addColorStop(0.45, a(0.04+0.05*breath*e));
+  g.addColorStop(1, a(0));
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
+  // rings
+  const rings=9;
+  for(let i=0;i<rings;i++){
+    const rr=R*(0.22+i*0.088);
+    const rot=(t/1000)*(0.006+i*0.0016)*(i%2?1:-1)*(e*0.9+0.1);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
+    ctx.strokeStyle=a(0.10+0.05*(i%3===0)+0.08*e*breath*(1-i/rings));
+    ctx.lineWidth=Math.max(1,w/900);
+    ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2); ctx.stroke();
+    // tick marks
+    const ticks = 12*(i+2);
+    ctx.strokeStyle=a(0.16+0.12*e);
+    for(let k=0;k<ticks;k++){
+      if((k+i)%3) continue;
+      const ang=k/ticks*Math.PI*2, len=R*(i%2?0.012:0.02);
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang)*rr, Math.sin(ang)*rr);
+      ctx.lineTo(Math.cos(ang)*(rr+len), Math.sin(ang)*(rr+len)); ctx.stroke();
+    }
+    // one bead per ring, a slow orbit
+    const bAng=(t/1000)*(0.03+i*0.007)*(i%2?-1:1)+i;
+    ctx.fillStyle=a(0.35+0.5*e);
+    ctx.beginPath(); ctx.arc(Math.cos(bAng)*rr, Math.sin(bAng)*rr, Math.max(1.2,w/420)*(1+0.4*e), 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  // centre
+  ctx.fillStyle=a(0.55+0.35*e*breath);
+  ctx.beginPath(); ctx.arc(cx,cy,Math.max(2,w/160)*(1+breath*e*.6),0,Math.PI*2); ctx.fill();
+}
+let energy=0;
+function frame(t){
+  const target = playing ? 1 : 0.18;
+  energy += (target-energy)*0.02;
+  const tt = reduce ? 0 : t;
+  drawOrb(orbCv, tt, energy);
+  if(ambientOn) drawOrb(ambCv, tt, energy);
+  requestAnimationFrame(frame);
+}
+window.addEventListener("resize",()=>{ sizeCanvas(orbCv); if(ambientOn) sizeCanvas(ambCv); });
+
+/* ---------------------------------------------------------------
+   Boot
+---------------------------------------------------------------- */
+if(wordless && current.voice){ const v=visible(); if(v.length) current=v[0]; }
+renderRooms(); renderIntro(); renderNow(); renderSleep(); renderPlayState(); mediaSession();
+setStatus("Press play");
+sizeCanvas(orbCv); requestAnimationFrame(frame);
+tickClock(); setInterval(tickClock, 15000); setInterval(tickSleep, 1000);
+</script>
+</body>
+</html>

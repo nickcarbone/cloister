@@ -91,7 +91,7 @@ header.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;padding:34px var(--pad) 10px;align-items:end}
 .intro h3{font-family:var(--serif);font-weight:300;font-size:clamp(28px,3.4vw,44px);line-height:1.05}
 .intro p{font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--dim);max-width:62ch}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;padding:16px var(--pad) 40px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;padding:0 var(--pad) 40px}
 .st{position:relative;text-align:left;display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:start;padding:20px 18px 20px 0;border-top:1px solid var(--line);transition:background .3s}
 .st:hover{background:linear-gradient(90deg,rgba(var(--accent-rgb),.05),transparent 80%)}
 .st .num{font-family:var(--serif);font-size:15px;color:var(--faint);padding-top:5px;letter-spacing:.05em}
@@ -101,6 +101,12 @@ header.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .st .glyph{padding-top:6px;color:var(--faint);display:flex;gap:6px;align-items:center}
 .st .glyph svg{width:14px;height:14px}
 .st.active .name{color:var(--accent)}
+.tierhead{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:26px 0 10px;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint)}
+.tierhead::after{content:"";flex:1;height:1px;background:var(--line)}
+.tierhead.tier-air{color:var(--accent)}
+.tierhead.tier-air::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.8)}
+.onair{font-weight:400;color:var(--accent)}
+.tag-air{color:var(--accent);border-color:rgba(var(--accent-rgb),.55)}
 .st.active .num{color:var(--accent)}
 .st.down{opacity:.38}
 .st.down .place::after{content:" · not answering";letter-spacing:.12em}
@@ -226,8 +232,8 @@ footer kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--line2);
 </main>
 
 <footer>
-  <div>Every station here is a live stream that sticks to one thing. If one stops answering, Cloister moves to the next in the room.</div>
-  <div><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> station · <kbd>1</kbd>–<kbd>6</kbd> rooms · <kbd>W</kbd> wordless · <kbd>S</kbd> sleep · <kbd>A</kbd> ambient</div>
+  <div>Every station here is a live stream that sticks to one thing. <span style="color:var(--accent)">On air</span> means it also broadcasts on FM or satellite. If one stops answering, Cloister moves to the next in the room.</div>
+  <div><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> station · <kbd>1</kbd>–<kbd>6</kbd> rooms · <kbd>O</kbd> on air · <kbd>W</kbd> wordless · <kbd>S</kbd> sleep · <kbd>A</kbd> ambient</div>
 </footer>
 
 <div class="bar">
@@ -283,155 +289,167 @@ const ROOMS = [
 
 const S = [
  /* ---------- CHANT ---------- */
- {id:"esp-greg", room:"chant", name:"Grégorien", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
+ {id:"esp-greg", room:"chant", tier:"bc", name:"Grégorien", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
   sub:"Gregorian chant, all day and night", voice:true,
   url:"https://esperance.streamakaci.com/gregorien.mp3", alt:["https://live.radioart.com/fGregorian_chants.mp3"],
   note:"A French Catholic broadcaster's channel given over entirely to Gregorian chant. One melodic line, Latin texts, and no hurry."},
- {id:"cz-greg", room:"chant", name:"Gregorian Chant", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+ {id:"cz-greg", room:"chant", tier:"bc", name:"Gregorian Chant", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
   sub:"The Dutch cultural broadcaster's plainsong channel", voice:true,
   url:"https://streams.greenhost.nl:8006/gregoriaans", alt:["https://streams.concertzender.nl:8006/gregoriaans","https://live.radioart.com/fGregorian_chants.mp3"],
   note:"Concertzender runs a set of non-stop theme channels alongside its main service. This one plays Gregorian chant drawn from its archive and concert recordings."},
- {id:"af-music", room:"chant", name:"Ancient Faith Music", by:"Ancient Faith Ministries", place:"Indiana", tz:"America/Chicago",
+ {id:"af-music", room:"chant", tier:"web", name:"Ancient Faith Music", by:"Ancient Faith Ministries", place:"Indiana", tz:"America/Chicago",
   sub:"Orthodox liturgical choirs: Byzantine, Russian, Georgian", voice:true, speech:"some",
   url:"https://ancientfaith.streamguys1.com/music",
   note:"Round-the-clock Orthodox Christian liturgical music: monastery choirs from Valaam to Athos, Znamenny and Byzantine chant. An occasional station message breaks in."},
- {id:"peiraiki", room:"chant", name:"Peiraiki Ekklisia", by:"Church of Piraeus · 91.2 FM", place:"Piraeus", tz:"Europe/Athens",
+ {id:"peiraiki", room:"chant", tier:"air", air:"91.2 FM · Piraeus", name:"Peiraiki Ekklisia", by:"Church of Piraeus · 91.2 FM", place:"Piraeus", tz:"Europe/Athens",
   sub:"Byzantine chant from a Greek church station", voice:true, speech:"some",
   url:"https://impradio2.bytemasters.gr/8002/stream",
-  note:"The radio station of the Metropolis of Piraeus. Byzantine psalmody for much of the day, with some services and spoken programmes."},
- {id:"golden", room:"chant", name:"Harmandir Sahib", by:"Live kirtan · Golden Temple", place:"Amritsar", tz:"Asia/Kolkata",
+  note:"Greece's first church radio station, on air in Attica since 1988. Byzantine psalmody for much of the day, with services and spoken programmes between."},
+ {id:"golden", room:"chant", tier:"bc", name:"Harmandir Sahib", by:"Live kirtan · Golden Temple", place:"Amritsar", tz:"Asia/Kolkata",
   sub:"Sikh hymns sung to classical ragas, live", voice:true,
   url:"https://radio.sikhnet.com/proxy/channel9/live",
-  note:"Live from the Golden Temple: hymns from the Guru Granth Sahib sung to harmonium and tabla, from before dawn until late at night, Amritsar time."},
- {id:"quran", room:"chant", name:"Holy Quran Radio", by:"Egyptian national radio", place:"Cairo", tz:"Africa/Cairo",
+  note:"A live relay from the Golden Temple, carried online rather than on a radio frequency: hymns from the Guru Granth Sahib sung to harmonium and tabla, from before dawn until late at night, Amritsar time."},
+ {id:"quran", room:"chant", tier:"air", air:"98.2 FM · Cairo", name:"Quran Radio Cairo", by:"Egyptian state radio", place:"Cairo", tz:"Africa/Cairo",
   sub:"Unhurried recitation, around the clock", voice:true,
   url:"https://stream.radiojar.com/8s5u5tpdtwzuv", alt:["https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio"],
-  note:"Tajweed recitation of the Quran by Egypt's great reciters. If Cairo is quiet, Cloister falls back to Sharjah's Quran station."},
- {id:"mahakatha", room:"chant", name:"Mahakatha", by:"Mahakatha Radio", place:"India", tz:"Asia/Kolkata",
+  note:"Egypt's state Quran station, on FM since 1964: tajweed recitation by the country's great reciters, with some religious talk. If Cairo is quiet, Cloister falls back to Sharjah's Quran station, also on FM."},
+ {id:"saudi-quran", room:"chant", tier:"air", air:"FM · Saudi Arabia", name:"Quran Radio Makkah", by:"Saudi state radio", place:"Makkah", tz:"Asia/Riyadh",
+  sub:"Recitation from the Kingdom's Quran station", voice:true, speech:"some",
+  url:"https://stream.radiojar.com/0tpy1h0kxtzuv",
+  note:"Saudi Arabia's national Quran station, heard on FM across the Kingdom. Recitation by the imams of Makkah and Madinah, with some religious programmes between."},
+ {id:"mahakatha", room:"chant", tier:"web", name:"Mahakatha", by:"Mahakatha Radio", place:"India", tz:"Asia/Kolkata",
   sub:"Sanskrit mantras, sung on a loop", voice:true,
   url:"https://mahakatharadio.com/api/station/live.mp3",
   note:"A non-stop, ad-free stream of devotional mantra recordings. Each piece repeats a single mantra for many minutes, which makes this the most hypnotic station in the room."},
- {id:"esp-sacree", room:"chant", name:"Musique sacrée", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
+ {id:"esp-sacree", room:"chant", tier:"bc", name:"Musique sacrée", by:"Radio Espérance", place:"Saint-Étienne", tz:"Europe/Paris",
   sub:"Sacred choral and organ music", voice:true,
   url:"https://esperance.streamakaci.com/musique.mp3",
   note:"The companion to the Gregorian channel: motets, Masses and organ works chosen by the same French station."},
 
  /* ---------- EARLY & BAROQUE ---------- */
- {id:"ra-ancient", room:"early", name:"Ancient", by:"Radio Art", place:"Ancient Greece", tz:"Europe/Athens",
+ {id:"ra-ancient", room:"early", tier:"web", name:"Ancient", by:"Radio Art", place:"Ancient Greece", tz:"Europe/Athens",
   sub:"Reconstructions of ancient Greek music", voice:false, speech:"some",
   url:"https://live.radioart.com/fAncient.mp3",
   note:"Ensembles such as Synavlia playing reconstructed lyres, auloi and hymns from the surviving fragments. The oldest music on the dial. Free Radio Art channels carry an occasional spoken promotion."},
- {id:"ancientfm", room:"early", name:"Ancient FM", by:"Volunteer-run, commercial-free", place:"Kingston, Ontario", tz:"America/Toronto",
+ {id:"ancientfm", room:"early", tier:"web", name:"Ancient FM", by:"Volunteer-run, commercial-free", place:"Kingston, Ontario", tz:"America/Toronto",
   sub:"Medieval and Renaissance music, nothing later", voice:false,
   url:"https://mediaserv73.live-streams.nl:18058/stream",
   note:"A listener-funded station that has played only medieval and Renaissance repertoire for years: estampies, motets, troubadour song, Josquin, Dowland."},
- {id:"gbh-early", room:"early", name:"Boston Early Music", by:"GBH", place:"Boston", tz:"America/New_York",
+ {id:"gbh-early", room:"early", tier:"bc", name:"Boston Early Music", by:"GBH", place:"Boston", tz:"America/New_York",
   sub:"Period-instrument music from a public broadcaster", voice:false,
   url:"https://wgbh-live.streamguys1.com/BostonEarlyMusic-8112-aac",
   note:"A 24-hour stream from Boston's public broadcaster, programmed around the city's strong early-music scene: medieval to late Baroque on period instruments."},
- {id:"cz-oude", room:"early", name:"Early Music", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+ {id:"cz-oude", room:"early", tier:"bc", name:"Early Music", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
   sub:"From the home of the Utrecht Early Music Festival", voice:false,
   url:"https://streams.greenhost.nl:8006/oudemuziek", alt:["https://streams.concertzender.nl:8006/oudemuziek"],
   note:"Concertzender's non-stop early-music channel, drawn from its own festival and concert recordings and its record library."},
- {id:"ra-lute", room:"early", name:"Lute", by:"Radio Art", place:"Renaissance Europe", tz:"Europe/London",
+ {id:"ra-lute", room:"early", tier:"web", name:"Lute", by:"Radio Art", place:"Renaissance Europe", tz:"Europe/London",
   sub:"The lute, and nothing but", voice:false, speech:"some",
   url:"https://live.radioart.com/fLute.mp3",
   note:"Solo lute and theorbo: Dowland, Weiss, Bach transcriptions. Quiet enough to read through, intricate enough to reward listening."},
- {id:"ra-harpsi", room:"early", name:"Harpsichord", by:"Radio Art", place:"Baroque Europe", tz:"Europe/Paris",
+ {id:"ra-harpsi", room:"early", tier:"web", name:"Harpsichord", by:"Radio Art", place:"Baroque Europe", tz:"Europe/Paris",
   sub:"Solo harpsichord: Scarlatti, Soler, Couperin, Bach", voice:false, speech:"some",
   url:"https://live.radioart.com/fHarpsichord.mp3",
   note:"Keyboard sonatas and suites on the harpsichord alone. Bright and even, it sits well under work."},
- {id:"fm-baroque", room:"early", name:"La Baroque", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+ {id:"fm-baroque", room:"early", tier:"bc", name:"La Baroque", by:"France Musique", place:"Paris", tz:"Europe/Paris",
   sub:"Radio France's Baroque webradio", voice:false,
   url:"https://icecast.radiofrance.fr/francemusiquebaroque-hifi.aac",
   note:"Programmed by France Musique's webradio team: Monteverdi to Rameau, French Baroque well represented, no presenters."},
- {id:"cz-barok", room:"early", name:"Baroque", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+ {id:"cz-barok", room:"early", tier:"bc", name:"Baroque", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
   sub:"The Dutch broadcaster's Baroque channel", voice:false,
   url:"https://streams.greenhost.nl:8006/barok", alt:["https://streams.concertzender.nl:8006/barok"],
   note:"Concertzender's non-stop Baroque channel: chamber music, cantatas and concertos, much of it from Dutch period ensembles."},
- {id:"cz-bach", room:"early", name:"Bach ad Infinitum", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
+ {id:"cz-bach", room:"early", tier:"bc", name:"Bach ad Infinitum", by:"Concertzender", place:"Utrecht", tz:"Europe/Amsterdam",
   sub:"Johann Sebastian Bach, without end", voice:false,
   url:"https://streams.greenhost.nl:8006/bach", alt:["https://streams.concertzender.nl:8006/bach","https://stream.klassikradio.de/purebach/mp3-192/radiode/"],
   note:"Only Bach, around the clock. If Utrecht doesn't answer, Cloister switches to Klassik Radio's Bach channel from Hamburg."},
 
  /* ---------- STILLNESS ---------- */
- {id:"ra-glass", room:"still", name:"Philip Glass", by:"Radio Art", place:"New York", tz:"America/New_York",
+ {id:"ra-glass", room:"still", tier:"web", name:"Philip Glass", by:"Radio Art", place:"New York", tz:"America/New_York",
   sub:"The composer of repetition, alone on a channel", voice:false, speech:"some",
   url:"https://live.radioart.com/fPhilip_glass.mp3",
   note:"Etudes, Glassworks, the symphonies and film scores. Arpeggios that turn over and over. The best focus station here."},
- {id:"ra-satie", room:"still", name:"Erik Satie", by:"Radio Art", place:"Paris", tz:"Europe/Paris",
+ {id:"ra-satie", room:"still", tier:"web", name:"Erik Satie", by:"Radio Art", place:"Paris", tz:"Europe/Paris",
   sub:"Gymnopédies, Gnossiennes, furniture music", voice:false, speech:"some",
   url:"https://live.radioart.com/fEric_satie.mp3",
   note:"Satie proposed 'furniture music', meant to sit in the room rather than demand attention, a century before anyone made playlists for focus."},
- {id:"fm-pianozen", room:"still", name:"Piano Zen", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+ {id:"fm-pianozen", room:"still", tier:"bc", name:"Piano Zen", by:"France Musique", place:"Paris", tz:"Europe/Paris",
   sub:"Quiet piano, from classical to jazz", voice:false,
   url:"https://icecast.radiofrance.fr/francemusiquepianozen-hifi.aac",
   note:"France Musique's tenth webradio: slow piano across classical, jazz, film music and transcriptions, mostly solo. Curated by people, without presenters."},
- {id:"whisper", room:"still", name:"Whisperings", by:"Solo Piano Radio", place:"Oregon", tz:"America/Los_Angeles",
+ {id:"whisper", room:"still", tier:"web", name:"Whisperings", by:"Solo Piano Radio", place:"Oregon", tz:"America/Los_Angeles",
   sub:"Contemporary solo piano, nothing else", voice:false,
   url:"https://pianosolo.streamguys1.com/live",
   note:"An independent station of solo piano by contemporary composer-pianists, run by a pianist. Gentle, melodic and consistent from track to track."},
- {id:"ra-cello", room:"still", name:"Cello Works", by:"Radio Art", place:"Europe", tz:"Europe/Berlin",
+ {id:"ra-cello", room:"still", tier:"web", name:"Cello Works", by:"Radio Art", place:"Europe", tz:"Europe/Berlin",
   sub:"The cello, mostly unaccompanied", voice:false, speech:"some",
   url:"https://live.radioart.com/fCello_works.mp3",
   note:"Bach's suites, sonatas and slow movements for cello. The instrument closest to the human voice, without words."},
 
  /* ---------- TRADITIONS ---------- */
- {id:"raagam", room:"trad", name:"Raagam", by:"All India Radio", place:"Bengaluru", tz:"Asia/Kolkata",
+ {id:"raagam", room:"trad", tier:"air", air:"100.1 FM Bengaluru · satellite", name:"Raagam", by:"All India Radio", place:"Bengaluru", tz:"Asia/Kolkata",
   sub:"Hindustani and Carnatic, 24 hours", voice:true, speech:"some", hls:true,
   url:"https://airhlspush.pc.cdn.bitgravity.com/httppush/hlspbaudioragam/hlspbaudioragam64kbps.m3u8",
-  note:"All India Radio's classical channel, drawn from its archive of masters. Long alaps over a tanpura drone. Ragas follow Indian time, so your evening brings morning ragas."},
- {id:"ra-setar", room:"trad", name:"Setar", by:"Radio Art", place:"Persia", tz:"Asia/Tehran",
+  note:"All India Radio's classical channel, on FM in Bengaluru for most of the day and on satellite across India, drawn from its archive of masters. Long alaps over a tanpura drone. Ragas follow Indian time, so your evening brings morning ragas."},
+ {id:"ra-setar", room:"trad", tier:"web", name:"Setar", by:"Radio Art", place:"Persia", tz:"Asia/Tehran",
   sub:"Solo setar, the small Persian lute", voice:false, speech:"some",
   url:"https://live.radioart.com/fSetar.mp3",
   note:"Nothing but the setar, played solo by its masters through the modes of the radif. Intimate, unhurried, almost whispered."},
- {id:"simorgh", room:"trad", name:"Radio Simorgh", by:"Persian music", place:"Iran", tz:"Asia/Tehran",
+ {id:"simorgh", room:"trad", tier:"web", name:"Radio Simorgh", by:"Persian music", place:"Iran", tz:"Asia/Tehran",
   sub:"Santur, tar, kamancheh and the classical voice", voice:true,
   url:"https://stream.zeno.fm/9svfnobkrxrvv", alt:["https://stream.zeno.fm/jl8n7thgcdftv"],
   note:"A listener-run station of Iranian music built on the radif. Mostly classical, with some older art song from the same tradition."},
- {id:"nagme", room:"trad", name:"TRT Nağme", by:"Turkish state radio", place:"Istanbul", tz:"Europe/Istanbul",
+ {id:"nagme", room:"trad", tier:"air", air:"FM and satellite · Turkey", name:"TRT Nağme", by:"Turkish state radio", place:"Istanbul", tz:"Europe/Istanbul",
   sub:"Ottoman classical music in the old makams", voice:true, hls:true,
   url:"https://rd-trtnagme.medya.trt.com.tr/master.m3u8",
-  note:"Turkish art music from TRT: the ney flute, tanbur and kanun, sung and played in the modal system of the Ottoman court."},
- {id:"gugak", room:"trad", name:"Gugak FM", by:"Korean traditional music radio", place:"Seoul", tz:"Asia/Seoul",
+  note:"TRT's national network for Turkish art music, on FM and satellite: the ney flute, tanbur and kanun, sung and played in the modal system of the Ottoman court."},
+ {id:"gugak", room:"trad", tier:"air", air:"99.1 FM · Seoul", name:"Gugak FM", by:"Korean traditional music radio", place:"Seoul", tz:"Asia/Seoul",
   sub:"Gayageum, daegeum and court music", voice:false, speech:"some", hls:true,
   url:"https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8",
-  note:"Korea's broadcaster for traditional music: the gayageum zither, the daegeum flute, and the slow court music of the Joseon dynasty. Korean presenters between pieces."},
- {id:"ra-shaku", room:"trad", name:"Shakuhachi", by:"Radio Art", place:"Japan", tz:"Asia/Tokyo",
+  note:"Korea's FM network for traditional music, on air since 2001: the gayageum zither, the daegeum flute, and the slow court music of the Joseon dynasty. Korean presenters between pieces."},
+ {id:"ra-shaku", room:"trad", tier:"web", name:"Shakuhachi", by:"Radio Art", place:"Japan", tz:"Asia/Tokyo",
   sub:"The Zen bamboo flute, solo", voice:false, speech:"some",
   url:"https://live.radioart.com/fShakuhachi.mp3",
   note:"Honkyoku, the solo repertoire once played by mendicant Zen monks as a breathing meditation. Long tones, long silences."},
- {id:"ra-wisdom", room:"trad", name:"Wisdom", by:"Radio Art", place:"China", tz:"Asia/Shanghai",
+ {id:"ra-wisdom", room:"trad", tier:"web", name:"Wisdom", by:"Radio Art", place:"China", tz:"Asia/Shanghai",
   sub:"Guzheng, bamboo flute and Chinese strings", voice:false, speech:"some",
   url:"https://live.radioart.com/fWisdom.mp3",
   note:"Chinese instrumental music: the guzheng zither, dizi and xiao flutes, the guqin and erhu. Slow, spacious and pentatonic."},
- {id:"cmw", room:"trad", name:"Chinese Music World", by:"chinesemusicworld.com", place:"China", tz:"Asia/Shanghai",
+ {id:"cmw", room:"trad", tier:"web", name:"Chinese Music World", by:"chinesemusicworld.com", place:"China", tz:"Asia/Shanghai",
   sub:"Traditional Chinese instruments", voice:false,
   url:"https://radio.chinesemusicworld.com/chinesemusic.mp3",
   note:"A stream of recordings on traditional Chinese instruments from a specialist label and shop. Plainer than Wisdom, and more traditional."},
- {id:"fm-ocora", room:"trad", name:"Ocora · Musiques du monde", by:"France Musique", place:"Paris", tz:"Europe/Paris",
+ {id:"fm-ocora", room:"trad", tier:"bc", name:"Ocora · Musiques du monde", by:"France Musique", place:"Paris", tz:"Europe/Paris",
   sub:"Radio France's world-traditional archive", voice:true,
   url:"https://icecast.radiofrance.fr/francemusiqueocoramonde-hifi.aac",
   note:"Ocora is Radio France's record label for traditional music, collecting since the 1950s. Court music, sacred music and field recordings from every continent. The most varied station here, but every piece is a tradition played straight."},
 
  /* ---------- QUIET JAZZ ---------- */
- {id:"jj-evans", room:"jazz", name:"Bill Evans", by:"Just Jazz", place:"New York", tz:"America/New_York",
+ {id:"jj-evans", room:"jazz", tier:"web", name:"Bill Evans", by:"Just Jazz", place:"New York", tz:"America/New_York",
   sub:"One pianist, all day", voice:false,
   url:"https://drive.uber.radio/uber/jjrbillevans/icecast.audio",
   note:"A single-artist stream: Evans's trios, solo records and the Village Vanguard sessions. The most reading-friendly jazz ever made."},
- {id:"jj-chet", room:"jazz", name:"Chet Baker", by:"Just Jazz", place:"Los Angeles", tz:"America/Los_Angeles",
+ {id:"jj-chet", room:"jazz", tier:"web", name:"Chet Baker", by:"Just Jazz", place:"Los Angeles", tz:"America/Los_Angeles",
   sub:"The trumpet and the half-whispered voice", voice:true,
   url:"https://drive.uber.radio/uber/jjrchetbaker/icecast.audio",
   note:"A single-artist stream of Chet Baker: ballads, the vocal records, the late European sessions. Turn on Wordless if you'd rather skip the singing."},
- {id:"ra-mellowpj", room:"jazz", name:"Mellow Piano Jazz", by:"Radio Art", place:"Late night", tz:"America/New_York",
+ {id:"ra-mellowpj", room:"jazz", tier:"web", name:"Mellow Piano Jazz", by:"Radio Art", place:"Late night", tz:"America/New_York",
   sub:"Slow piano trios and solo jazz piano", voice:false, speech:"some",
   url:"https://live.radioart.com/fMellow_piano_jazz.mp3",
   note:"Kenny Barron, Tommy Flanagan, Fred Hersch and their kin at ballad tempo. Brushes, upright bass, nothing above a murmur."},
- {id:"ra-ballads", room:"jazz", name:"Jazz Ballads", by:"Radio Art", place:"Late night", tz:"America/New_York",
+ {id:"ra-ballads", room:"jazz", tier:"web", name:"Jazz Ballads", by:"Radio Art", place:"Late night", tz:"America/New_York",
   sub:"Instrumental ballads from the jazz canon", voice:false, speech:"some",
   url:"https://live.radioart.com/fJazz_ballads.mp3",
   note:"Slow standards played by small groups: saxophone, trumpet or piano out front, rhythm section barely there."}
 ];
+
+const TIERS = {
+  air:{rank:0, short:"On air",       long:"On the airwaves"},
+  bc: {rank:1, short:"Web channel",  long:"Online channel from a broadcaster"},
+  web:{rank:2, short:"Web only",     long:"Made for the internet"}
+};
+const ROOM_ORDER = ["chant","early","still","trad","jazz"];
+S.sort((a,b)=> (ROOM_ORDER.indexOf(a.room)-ROOM_ORDER.indexOf(b.room)) || (TIERS[a.tier].rank-TIERS[b.tier].rank));
 
 /* ---------------------------------------------------------------
    State
@@ -446,6 +464,7 @@ const store = {
 };
 let room = store.get("room","all");
 let wordless = store.get("wordless",false);
+let onAirOnly = store.get("onair",false);
 let current = S.find(s=>s.id===store.get("station","")) || S[0];
 let playing=false, wantPlay=false, srcIdx=0, gen=0, hls=null, stallTimer=null, startTimer=null, hops=0;
 const down = new Set();
@@ -456,12 +475,13 @@ let sleepEnd=0, sleepMins=0, fadeBase=null;
 ---------------------------------------------------------------- */
 const roman = n => ["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][n] || String(n);
 const roomOf = id => ROOMS.find(r=>r.id===id);
-function visible(){ return S.filter(s=>(room==="all"||s.room===room) && !(wordless && s.voice)); }
+const passes = s => !(wordless && s.voice) && !(onAirOnly && s.tier!=="air");
+function visible(){ return S.filter(s=>(room==="all"||s.room===room) && passes(s)); }
 
 function renderRooms(){
   const nav=$("rooms"); nav.innerHTML="";
   ROOMS.forEach((r,i)=>{
-    const n=S.filter(s=>(r.id==="all"||s.room===r.id)&&!(wordless&&s.voice)).length;
+    const n=S.filter(s=>(r.id==="all"||s.room===r.id)&&passes(s)).length;
     const b=document.createElement("button");
     b.className="room"; b.setAttribute("aria-pressed",String(room===r.id));
     b.innerHTML=`${r.name}<span class="n">${n}</span>`;
@@ -470,6 +490,11 @@ function renderRooms(){
     nav.appendChild(b);
   });
   const sp=document.createElement("span"); sp.className="spacer"; nav.appendChild(sp);
+  const o=document.createElement("button");
+  o.className="toggle"; o.setAttribute("aria-pressed",String(onAirOnly)); o.title="Only stations that broadcast on FM, DAB or satellite (O)";
+  o.innerHTML=`<span class="sw"></span>On air only`;
+  o.onclick=()=>setOnAir(!onAirOnly);
+  nav.appendChild(o);
   const t=document.createElement("button");
   t.className="toggle"; t.setAttribute("aria-pressed",String(wordless)); t.title="Hide stations with singing or recitation (W)";
   t.innerHTML=`<span class="sw"></span>Wordless`;
@@ -478,7 +503,7 @@ function renderRooms(){
 }
 function renderIntro(){
   const r=roomOf(room);
-  if(room==="all"){ $("roomTitle").textContent="All rooms"; $("roomText").textContent="Five rooms, each a single kind of quiet. Wordless hides anything sung or recited, for when words would pull you out of your own."; }
+  if(room==="all"){ $("roomTitle").textContent="All rooms"; $("roomText").textContent="Five rooms, each a single kind of quiet. In every room, stations you could pick up on a radio come first, marked On air. Then come online channels run by broadcasters, then streams made only for the internet. Wordless hides anything sung or recited."; }
   else { $("roomTitle").textContent=r.title; $("roomText").textContent=r.text; }
 }
 const icoVoice=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3z"/><path d="M6 11a6 6 0 0012 0M12 17v4"/></svg>`;
@@ -486,7 +511,14 @@ function renderList(){
   const list=$("list"); list.innerHTML="";
   const v=visible();
   const counters={};
+  let lastKey="";
   v.forEach(s=>{
+    const key = (room==="all"?s.room:"")+"|"+s.tier;
+    if(key!==lastKey){
+      const h=document.createElement("div"); h.className="tierhead tier-"+s.tier;
+      h.innerHTML=`<span>${room==="all"?roomOf(s.room).name+" · ":""}${TIERS[s.tier].long}</span>`;
+      list.appendChild(h); lastKey=key;
+    }
     counters[s.room]=(counters[s.room]||0)+1;
     const b=document.createElement("button");
     b.className="st"+(s.id===current.id?" active":"")+(s.id===current.id&&playing?" playing":"")+(down.has(s.id)?" down":"");
@@ -495,11 +527,16 @@ function renderList(){
       <span><span class="name">${s.name}</span></span>
       <span class="glyph"><span class="eq"><i></i><i></i><i></i></span>${s.voice?icoVoice:""}</span>
       <span class="line">${s.sub}</span>
-      <span class="place">${s.place}${room==="all"?" · "+roomOf(s.room).name:""}</span>`;
+      <span class="place">${s.tier==="air"?`<b class="onair">On air · ${s.air}</b>`:s.place+" · "+TIERS[s.tier].short}</span>`;
     b.onclick=()=>{ hops=0; select(s,true); };
     list.appendChild(b);
   });
-  if(!v.length){ list.innerHTML=`<p class="note" style="padding:20px 0;color:var(--faint)">Nothing in this room is wordless. Turn Wordless off to hear it.</p>`; }
+  if(!v.length){
+    const why = onAirOnly && !S.some(s=>(room==="all"||s.room===room)&&s.tier==="air"&&!(wordless&&s.voice))
+      ? "Nothing in this room is broadcast on the airwaves. Every station here is an online channel. Turn off On air only to hear them."
+      : "Nothing in this room is wordless. Turn Wordless off to hear it.";
+    list.innerHTML=`<p class="note" style="padding:20px 0;color:var(--faint);grid-column:1/-1">${why}</p>`;
+  }
 }
 function localTime(tz){
   try{return new Intl.DateTimeFormat([], {hour:"2-digit",minute:"2-digit",timeZone:tz}).format(new Date())}catch(e){return ""}
@@ -513,8 +550,11 @@ function renderNow(){
   $("npSub").textContent=s.sub;
   $("npMeta").innerHTML=`<span><b>${s.by}</b></span><span>${s.place}</span><span id="npLocal">${localTime(s.tz)} local</span>`;
   $("npNote").textContent=s.note;
-  const tags=[]; tags.push(s.voice?"Voice":"Instrumental"); if(s.speech==="some") tags.push("Occasional speech"); tags.push("Live stream");
-  $("npTags").innerHTML=tags.map(t=>`<span class="tag">${t}</span>`).join("");
+  const tags=[];
+  tags.push(s.tier==="air" ? `<span class="tag tag-air">On air · ${s.air}</span>` : `<span class="tag">${TIERS[s.tier].long}</span>`);
+  tags.push(`<span class="tag">${s.voice?"Voice":"Instrumental"}</span>`);
+  if(s.speech==="some") tags.push(`<span class="tag">Occasional speech</span>`);
+  $("npTags").innerHTML=tags.join("");
   $("barName").textContent=s.name;
   $("barSub").textContent=`${s.by} · ${s.place}`;
   $("aRoom").textContent=r.name; $("aName").textContent=s.name; $("aPlace").textContent=`${s.by} · ${s.place}`;
@@ -655,6 +695,14 @@ function setWordless(on){
     if(v.length){ toast(`Wordless on · moved to ${v[0].name}`); select(v[0], wantPlay||playing); }
   }
 }
+function setOnAir(on){
+  onAirOnly=on; store.set("onair",on); renderRooms(); renderList();
+  if(on && current.tier!=="air"){
+    const v=visible();
+    if(v.length){ toast(`On air only · moved to ${v[0].name}`); select(v[0], wantPlay||playing); }
+    else toast("No station in this room is on the airwaves");
+  }
+}
 const vol=$("vol");
 vol.value=store.get("vol",0.8); audio.volume=+vol.value;
 vol.addEventListener("input",()=>{ audio.volume=+vol.value; store.set("vol",+vol.value); fadeBase=null; });
@@ -742,6 +790,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="ArrowDown"){ e.preventDefault(); vol.value=Math.max(0,+vol.value-.05); vol.dispatchEvent(new Event("input")); }
   else if(/^[1-6]$/.test(k)){ setRoom(ROOMS[+k-1].id); }
   else if(k==="w"||k==="W"){ setWordless(!wordless); }
+  else if(k==="o"||k==="O"){ setOnAir(!onAirOnly); }
   else if(k==="s"||k==="S"){ cycleSleep(); }
   else if(k==="a"||k==="A"){ setAmbient(!ambientOn); }
   else if(k==="Escape" && ambientOn){ setAmbient(false); }
@@ -813,7 +862,7 @@ window.addEventListener("resize",()=>{ sizeCanvas(orbCv); if(ambientOn) sizeCanv
 /* ---------------------------------------------------------------
    Boot
 ---------------------------------------------------------------- */
-if(wordless && current.voice){ const v=visible(); if(v.length) current=v[0]; }
+if(!passes(current)){ const v=visible(); if(v.length) current=v[0]; }
 renderRooms(); renderIntro(); renderNow(); renderSleep(); renderPlayState(); mediaSession();
 setStatus("Press play");
 sizeCanvas(orbCv); requestAnimationFrame(frame);

@@ -1,10 +1,10 @@
 # Cloister
 
-Single-focus radio for deep work, reading and the edge of sleep. 36 live streams in five rooms: Chant, Early & Baroque, Stillness, Traditions, Quiet Jazz.
+Single-focus radio for deep work, reading and the edge of sleep. 37 live streams in five rooms: Chant, Early & Baroque, Stillness, Traditions, Quiet Jazz.
 
 Each room lists its stations in three groups:
 
-- **On air**: real stations that also broadcast on FM or satellite (Piraeus, Cairo, Makkah, Bengaluru, Turkey, Seoul).
+- **On air**: real stations that also broadcast on FM or satellite (Piraeus, Cairo, Makkah, Bengaluru, Turkey, Seoul, and Polish Radio Chopin on DAB+).
 - **Online channel from a broadcaster**: web-only channels run by France Musique, Concertzender, GBH, Radio Espérance, and the Golden Temple's live relay.
 - **Made for the internet**: purpose-built streams (Radio Art, Just Jazz, Whisperings, Ancient FM and others).
 

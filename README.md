@@ -1,10 +1,10 @@
 # Cloister
 
-Single-focus radio for deep work, reading and the edge of sleep. 37 live streams in five rooms: Chant, Early & Baroque, Stillness, Traditions, Quiet Jazz.
+Single-focus radio for deep work, reading and the edge of sleep. 39 live streams in five rooms: Chant, Early & Baroque, Stillness, Traditions, Quiet Jazz.
 
 Each room lists its stations in three groups:
 
-- **On air**: real stations that also broadcast on FM or satellite (Piraeus, Cairo, Makkah, Bengaluru, Turkey, Seoul, and Polish Radio Chopin on DAB+).
+- **On air**: real stations that also broadcast on FM, DAB+ or satellite (Piraeus, Cairo, Makkah, Bengaluru, Turkey, Seoul, and, on DAB+, Polish Radio Chopin, NRK Klassisk and NRK Jazz).
 - **Online channel from a broadcaster**: web-only channels run by France Musique, Concertzender, GBH, Radio Espérance, and the Golden Temple's live relay.
 - **Made for the internet**: purpose-built streams (Radio Art, Just Jazz, Whisperings, Ancient FM and others).
 
@@ -20,4 +20,4 @@ Keys: Space play/pause · ←/→ station · ↑/↓ volume · 1–6 rooms · O 
 
 Files: `index.html` (everything), `icon.png` (home-screen icon). HLS stations load hls.js from jsDelivr on non-Safari browsers.
 
-Streams last checked 2 December 2026, from an https page.
+Streams last checked 2 December 2026, from an https page. NRK Klassisk and NRK Jazz added 7 December 2026.
